@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { OAuth2Client } = require('google-auth-library');
+const { createChallengeStore, publicChallenge } = require('./challenge-store');
 
 const PORT = Number(process.env.PORT) || 3000;
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -15,9 +16,9 @@ const WINNERS_FILE = process.env.WINNERS_FILE
 const METRICS_FILE = process.env.METRICS_FILE
   ? path.resolve(process.env.METRICS_FILE)
   : path.join(DATA_DIR, 'metrics.ndjson');
-const CONTENT_FILE = process.env.CONTENT_FILE
-  ? path.resolve(process.env.CONTENT_FILE)
-  : path.join(DATA_DIR, 'site-content.json');
+const CHALLENGES_FILE = process.env.CHALLENGES_FILE
+  ? path.resolve(process.env.CHALLENGES_FILE)
+  : path.join(DATA_DIR, 'challenges.json');
 const GOOGLE_CLIENT_ID = cleanText(process.env.GOOGLE_CLIENT_ID, 300);
 const REQUIRE_GOOGLE_AUTH = process.env.REQUIRE_GOOGLE_AUTH === 'true';
 const ADMIN_KEY = String(process.env.ADMIN_KEY || 'puzzle');
@@ -28,6 +29,7 @@ const SESSION_TTL_MS = 2 * 60 * 60 * 1000;
 const sessions = new Map();
 const authSessions = new Map();
 const googleClient = new OAuth2Client(GOOGLE_CLIENT_ID || undefined);
+const challengeStore = createChallengeStore(CHALLENGES_FILE);
 const metricTypes = new Set([
   'page_view',
   'puzzle_started',
@@ -74,11 +76,12 @@ function readJson(req) {
   });
 }
 
-function buildBoard(targetIndex) {
+function buildBoard(targetIndex, targetSymbol = 'o') {
+  const availableDistractors = distractors.filter((symbol) => symbol !== targetSymbol);
   return Array.from({ length: GRID_SIZE }, (_, index) =>
     index === targetIndex
-      ? 'o'
-      : distractors[crypto.randomInt(distractors.length)]
+      ? targetSymbol
+      : availableDistractors[crypto.randomInt(availableDistractors.length)]
   );
 }
 
@@ -91,19 +94,6 @@ function average(values) {
   return values.reduce((sum, value) => sum + value, 0) / values.length;
 }
 
-async function readSiteContent() {
-  try {
-    return JSON.parse(await fs.promises.readFile(CONTENT_FILE, 'utf8'));
-  } catch {
-    return {
-      currentChallenge: 'Odd One Out — Puzzle 1',
-      previousChallenge: 'The opening round',
-      previousWinners: [],
-      nextWeek: { title: 'Puzzle 2', hint: 'A pattern is coming. Trust logic before instinct.' }
-    };
-  }
-}
-
 function getAuthSession(token) {
   const authSession = authSessions.get(String(token || ''));
   if (!authSession) return null;
@@ -112,6 +102,16 @@ function getAuthSession(token) {
     return null;
   }
   return authSession;
+}
+
+function adminKeyIsValid(value) {
+  const supplied = Buffer.from(String(value || ''));
+  const expected = Buffer.from(ADMIN_KEY);
+  return supplied.length === expected.length && crypto.timingSafeEqual(supplied, expected);
+}
+
+function normalizeAnswer(value) {
+  return cleanText(value, 200).toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
 }
 
 async function recordMetric(event) {
@@ -177,17 +177,25 @@ function csvCell(value) {
 async function appendWinner(session, email, phone) {
   await fs.promises.mkdir(path.dirname(WINNERS_FILE), { recursive: true });
   let needsHeader = false;
+  let existingContent = '';
   try {
     const stats = await fs.promises.stat(WINNERS_FILE);
     needsHeader = stats.size === 0;
+    if (!needsHeader) existingContent = await fs.promises.readFile(WINNERS_FILE, 'utf8');
   } catch (error) {
     if (error.code !== 'ENOENT') throw error;
     needsHeader = true;
   }
 
-  const header = 'user name,email,phonenumber,time taken\n';
+  const header = 'challenge,user name,email,phonenumber,time taken\n';
+  if (existingContent.startsWith('user name,email,phonenumber,time taken\n')) {
+    const legacyRows = existingContent.split('\n').slice(1).filter(Boolean);
+    existingContent = header + legacyRows.map((row) => `${csvCell('Legacy challenge')},${row}`).join('\n') + (legacyRows.length ? '\n' : '');
+    await fs.promises.writeFile(WINNERS_FILE, existingContent, 'utf8');
+    needsHeader = false;
+  }
   const timeTaken = `${(session.elapsedMs / 1000).toFixed(3)} seconds`;
-  const row = [session.name, email, phone, timeTaken].map(csvCell).join(',') + '\n';
+  const row = [session.challengeTitle, session.name, email, phone, timeTaken].map(csvCell).join(',') + '\n';
   await fs.promises.appendFile(WINNERS_FILE, (needsHeader ? header : '') + row, 'utf8');
 }
 
@@ -210,7 +218,7 @@ async function apiHandler(req, res, pathname) {
     return sendJson(res, 200, {
       googleClientId: GOOGLE_CLIENT_ID || null,
       requireGoogleAuth: REQUIRE_GOOGLE_AUTH,
-      content: await readSiteContent()
+      platform: await challengeStore.getPublicState()
     });
   }
 
@@ -270,13 +278,52 @@ async function apiHandler(req, res, pathname) {
 
   if (req.method === 'POST' && pathname === '/api/admin/report') {
     const body = await readJson(req);
-    if (!ADMIN_KEY) return sendJson(res, 503, { error: 'Set ADMIN_KEY before using reports.' });
-    const supplied = Buffer.from(String(body.adminKey || ''));
-    const expected = Buffer.from(ADMIN_KEY);
-    if (supplied.length !== expected.length || !crypto.timingSafeEqual(supplied, expected)) {
+    if (!adminKeyIsValid(body.adminKey)) {
       return sendJson(res, 401, { error: 'Incorrect admin key.' });
     }
     return sendJson(res, 200, await buildAdminReport());
+  }
+
+  if (req.method === 'POST' && pathname === '/api/admin/state') {
+    const body = await readJson(req);
+    if (!adminKeyIsValid(body.adminKey)) return sendJson(res, 401, { error: 'Incorrect admin key.' });
+    return sendJson(res, 200, await challengeStore.read());
+  }
+
+  if (req.method === 'POST' && pathname === '/api/admin/challenges') {
+    const body = await readJson(req);
+    if (!adminKeyIsValid(body.adminKey)) return sendJson(res, 401, { error: 'Incorrect admin key.' });
+    try {
+      const challenge = await challengeStore.saveChallenge(body.challenge || {});
+      return sendJson(res, 200, { challenge, state: await challengeStore.read() });
+    } catch (error) {
+      return sendJson(res, 400, { error: error.message });
+    }
+  }
+
+  if (req.method === 'POST' && pathname === '/api/admin/selection') {
+    const body = await readJson(req);
+    if (!adminKeyIsValid(body.adminKey)) return sendJson(res, 401, { error: 'Incorrect admin key.' });
+    try {
+      return sendJson(res, 200, await challengeStore.setSelection(body.liveChallengeId, body.nextChallengeId));
+    } catch (error) {
+      return sendJson(res, 400, { error: error.message });
+    }
+  }
+
+  if (req.method === 'POST' && pathname === '/api/admin/winners') {
+    const body = await readJson(req);
+    if (!adminKeyIsValid(body.adminKey)) return sendJson(res, 401, { error: 'Incorrect admin key.' });
+    try {
+      if (body.action === 'remove') {
+        await challengeStore.removeWinner(body.challengeId, body.winnerId);
+      } else {
+        await challengeStore.addWinner(body.challengeId, body.winner || {});
+      }
+      return sendJson(res, 200, await challengeStore.read());
+    } catch (error) {
+      return sendJson(res, 400, { error: error.message });
+    }
   }
 
   if (req.method === 'POST' && pathname === '/api/sessions') {
@@ -288,12 +335,19 @@ async function apiHandler(req, res, pathname) {
     const name = authSession ? authSession.name : cleanText(body.name, 80);
     if (name.length < 2) return sendJson(res, 400, { error: 'Please enter your name.' });
 
-    const targetIndex = crypto.randomInt(GRID_SIZE);
+    const challenge = await challengeStore.getLiveChallenge();
+    if (!challenge) return sendJson(res, 503, { error: 'No challenge is live right now.' });
+    const targetIndex = challenge.type === 'symbol-grid' ? crypto.randomInt(GRID_SIZE) : null;
     const session = {
       id: crypto.randomUUID(),
       name,
       email: authSession ? authSession.email : '',
       googleSubject: authSession ? authSession.googleSubject : '',
+      challengeId: challenge.id,
+      challengeTitle: challenge.title,
+      challengeType: challenge.type,
+      answer: challenge.answer,
+      maxAttempts: challenge.attempts,
       targetIndex,
       attempts: 0,
       startedAt: Date.now(),
@@ -304,8 +358,9 @@ async function apiHandler(req, res, pathname) {
     sessions.set(session.id, session);
     return sendJson(res, 201, {
       sessionId: session.id,
-      board: buildBoard(targetIndex),
-      attempts: MAX_ATTEMPTS,
+      challenge: publicChallenge(challenge),
+      board: challenge.type === 'symbol-grid' ? buildBoard(targetIndex, challenge.targetSymbol) : null,
+      attempts: challenge.attempts,
       signedInEmail: session.email || null
     });
   }
@@ -318,14 +373,22 @@ async function apiHandler(req, res, pathname) {
       return sendJson(res, 409, { error: 'This puzzle has already finished.', status: session.status });
     }
 
-    const index = Number(body.index);
-    if (!Number.isInteger(index) || index < 0 || index >= GRID_SIZE) {
-      return sendJson(res, 400, { error: 'Invalid grid selection.' });
+    let isCorrect = false;
+    if (session.challengeType === 'symbol-grid') {
+      const index = Number(body.index);
+      if (!Number.isInteger(index) || index < 0 || index >= GRID_SIZE) {
+        return sendJson(res, 400, { error: 'Invalid grid selection.' });
+      }
+      isCorrect = index === session.targetIndex;
+    } else {
+      const answer = normalizeAnswer(body.answer);
+      if (!answer) return sendJson(res, 400, { error: 'Enter your answer first.' });
+      isCorrect = answer === normalizeAnswer(session.answer);
     }
 
     session.attempts += 1;
-    const remainingAttempts = MAX_ATTEMPTS - session.attempts;
-    if (index === session.targetIndex) {
+    const remainingAttempts = Math.max(0, session.maxAttempts - session.attempts);
+    if (isCorrect) {
       session.status = 'won';
       session.elapsedMs = Date.now() - session.startedAt;
       return sendJson(res, 200, {
@@ -414,4 +477,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { createServer, sessions, authSessions, WINNERS_FILE, METRICS_FILE };
+module.exports = { createServer, sessions, authSessions, WINNERS_FILE, METRICS_FILE, CHALLENGES_FILE };

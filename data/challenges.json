@@ -1,0 +1,57 @@
+{
+  "liveChallengeId": "odd-one-out-1",
+  "nextChallengeId": "visual-phrase-1",
+  "challenges": [
+    {
+      "id": "odd-one-out-1",
+      "title": "Odd One Out — Puzzle 1",
+      "type": "symbol-grid",
+      "status": "live",
+      "description": "One lowercase “o” is hiding among 9,999 symbols.",
+      "instructions": "Find the one exact lowercase o hidden in the 100 × 100 grid.",
+      "attempts": 3,
+      "targetSymbol": "o",
+      "visualClue": "",
+      "answer": "",
+      "publicHint": "Look closely. Click carefully.",
+      "winners": [
+        {
+          "id": "e8d6fc70-6f35-4999-8d13-94bb9075c16f",
+          "name": "Dee",
+          "result": "3.45 seconds"
+        }
+      ],
+      "createdAt": "2026-08-11T00:00:00.000Z"
+    },
+    {
+      "id": "visual-phrase-1",
+      "title": "Decode the Signal — Puzzle 2",
+      "type": "visual-phrase",
+      "status": "scheduled",
+      "description": "Read the visual clue and type the hidden phrase.",
+      "instructions": "Study every element in the clue, then enter the phrase it represents.",
+      "attempts": 3,
+      "targetSymbol": "",
+      "visualClue": "EYE  +  DEER",
+      "answer": "idea",
+      "publicHint": "A new kind of puzzle is taking shape. Can you decode it?",
+      "winners": [],
+      "createdAt": "2026-08-12T00:00:00.000Z"
+    },
+    {
+      "id": "68726de4-137a-4c77-b6d2-7ad3634ce59c",
+      "title": "Test",
+      "type": "visual-phrase",
+      "status": "archived",
+      "description": "type the phrase to win. Clues are in the page itself",
+      "instructions": "find the clue and type it",
+      "attempts": 3,
+      "targetSymbol": "",
+      "visualClue": "Debeers",
+      "answer": "diamond",
+      "publicHint": "",
+      "winners": [],
+      "createdAt": "2026-08-12T15:48:51.595Z"
+    }
+  ]
+}

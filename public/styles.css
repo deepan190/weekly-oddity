@@ -88,6 +88,7 @@ button { color: inherit; }
 .auth-status { min-height: 18px; margin: 10px 0 0; color: var(--blue); font-size: 12px; }
 .guest-divider { display: flex; align-items: center; gap: 10px; margin-top: 13px; color: rgba(31,33,29,.55); font: 9px 'DM Mono', monospace; text-transform: uppercase; }
 .guest-divider::before, .guest-divider::after { content: ''; height: 1px; flex: 1; background: var(--line); }
+.guest-button { width: 300px; max-width: 100%; margin-top: 12px; border: 1px solid var(--ink); background: var(--paper); }
 .input-row { display: flex; border-bottom: 2px solid var(--ink); }
 
 input {
@@ -207,6 +208,10 @@ button:disabled { cursor: wait; opacity: .65; transform: none; }
 .coordinate.top { left: 27px; top: 8px; width: 1000px; }
 .coordinate.side { left: 5px; top: 29px; line-height: 244px; text-align: center; }
 .grid-hint { margin: 18px auto 0; text-align: center; color: rgba(31,33,29,.65); font: 10px 'DM Mono', monospace; text-transform: uppercase; }
+.phrase-shell { width: min(900px, 100%); margin: 44px auto; border: 1px solid var(--ink); padding: clamp(30px, 7vw, 80px); background: white; box-shadow: 12px 12px 0 var(--acid); }
+.visual-clue { display: grid; place-items: center; min-height: 260px; margin-bottom: 38px; border: 1px solid var(--ink); background: var(--paper); padding: 30px; text-align: center; white-space: pre-wrap; font: 700 clamp(34px, 8vw, 84px)/1.1 'DM Mono', monospace; letter-spacing: .04em; }
+.visual-clue img { display: block; max-width: 100%; max-height: 520px; object-fit: contain; }
+.phrase-form label { display: block; margin-bottom: 10px; font: 500 11px 'DM Mono', monospace; text-transform: uppercase; }
 .toast { position: fixed; z-index: 40; left: 50%; bottom: 26px; transform: translate(-50%, 130px); background: var(--ink); color: var(--paper); padding: 14px 20px; font: 500 12px 'DM Mono', monospace; transition: transform .25s ease; box-shadow: 7px 7px 0 var(--coral); }
 .toast.show { transform: translate(-50%, 0); }
 
@@ -240,6 +245,15 @@ button:disabled { cursor: wait; opacity: .65; transform: none; }
 .metric-card strong { display: block; font-size: clamp(36px, 5vw, 58px); letter-spacing: -.05em; }
 .metric-card span { font: 500 10px 'DM Mono', monospace; text-transform: uppercase; }
 .report-panel { margin-top: 40px; border: 1px solid var(--ink); padding: clamp(22px, 4vw, 42px); background: white; }
+.admin-manager { margin: 0 0 40px; border: 1px solid var(--ink); padding: clamp(22px, 4vw, 42px); background: white; box-shadow: 8px 8px 0 var(--ink); }
+.admin-grid-form { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 28px; }
+.admin-grid-form label, .full-label { display: grid; gap: 8px; font: 500 10px 'DM Mono', monospace; text-transform: uppercase; }
+.admin-grid-form select, .full-label select { width: 100%; border: 1px solid var(--line); background: var(--paper); padding: 14px; font: 14px 'DM Sans', sans-serif; text-transform: none; }
+.admin-grid-form textarea { min-height: 100px; resize: vertical; border: 1px solid var(--line); background: var(--paper); padding: 14px; font: 14px/1.5 'DM Sans', sans-serif; text-transform: none; }
+.admin-grid-form .span-two { grid-column: 1 / -1; }
+.full-label { margin-top: 28px; }
+.admin-winner-list { margin-top: 26px; }
+.admin-winner-list button { padding: 8px 12px; background: var(--coral); color: white; }
 .report-heading { display: flex; justify-content: space-between; gap: 24px; align-items: flex-end; }
 .report-heading h2 { margin: 0; font-size: 38px; }
 .report-heading > span { font: 10px 'DM Mono', monospace; }
@@ -267,6 +281,8 @@ th { color: var(--blue); text-transform: uppercase; }
   .puzzle-actions .share-button { max-width: 98px; }
   .instruction-strip { line-height: 1.6; }
   .metric-cards { grid-template-columns: 1fr 1fr; }
+  .admin-grid-form { grid-template-columns: 1fr; }
+  .admin-grid-form .span-two { grid-column: auto; }
   .metric-card, .metric-card:nth-child(3n), .metric-card:nth-last-child(-n+3) { border-right: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
   .metric-card:nth-child(2n) { border-right: 0; }
   .metric-card:last-child { border-bottom: 0; }

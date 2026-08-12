@@ -1,6 +1,6 @@
 # The Weekly Oddity
 
-A weekly challenge hub with a 100 × 100 odd-one-out puzzle, three server-verified attempts, Google identity, winner collection, social sharing, anonymous product analytics, and a private admin report.
+A weekly challenge platform with pluggable challenge types, server-verified attempts, Google identity, winner collection, social sharing, anonymous product analytics, and a private control room.
 
 ## Run locally
 
@@ -9,7 +9,7 @@ npm install
 npm start
 ```
 
-Open <http://localhost:3000>. Admin reports are at <http://localhost:3000/admin.html>.
+Open <http://localhost:3000>. Challenge management and reports are at <http://localhost:3000/admin.html>.
 
 ## Configuration
 
@@ -25,18 +25,17 @@ Copy the values from `.env.example` into your hosting provider's environment-var
 
 The browser receives Google's ID token and sends it to this server. The server verifies its signature, audience, issuer, and expiry with Google's official Node authentication library before creating a short-lived local auth session.
 
-### Weekly content
+### Challenge management
 
-Edit `data/site-content.json` to publish previous winners, the previous challenge name, and next week's hint. Winner entries should use this shape:
+Sign in to `/admin.html` with `ADMIN_KEY`. The control room lets you:
 
-```json
-{
-  "name": "Nerd handle",
-  "result": "8.421 sec"
-}
-```
+- create and edit challenges;
+- choose the live and next challenge;
+- publish a custom homepage teaser message for the next challenge;
+- add or remove public winners;
+- review usage and performance reports.
 
-Only publish names after obtaining the winner's permission.
+Supported challenge types are **Find a symbol** and **Solve a visual phrase**. Visual clues can be text/rebus layouts or an HTTPS image URL. Challenge definitions persist in `data/challenges.json`. Only publish winner names after obtaining permission.
 
 ### Analytics and reports
 
@@ -46,14 +45,15 @@ The local default `ADMIN_KEY` is `puzzle`. Use it on `/admin.html`. Replace it w
 
 ## Persistent storage
 
-Winner entries are stored in `data/winners.csv`; metrics are stored in `data/metrics.ndjson`. On Render or Railway, mount persistent storage and set both paths into that mount, for example:
+Winner entries are stored in `data/winners.csv`; metrics are stored in `data/metrics.ndjson`; challenge definitions are stored in `data/challenges.json`. On Render or Railway, mount persistent storage and set all paths into that mount, for example:
 
 ```text
 WINNERS_FILE=/var/data/winners.csv
 METRICS_FILE=/var/data/metrics.ndjson
+CHALLENGES_FILE=/var/data/challenges.json
 ```
 
-For a high-traffic launch, move sessions, winners, and metrics to PostgreSQL. Local files and in-memory sessions intentionally keep the first launch simple but limit the app to one server instance.
+For a high-traffic launch, move challenges, sessions, winners, and metrics to PostgreSQL. Local files and in-memory sessions intentionally keep the first launch simple but limit the app to one server instance.
 
 ## Deploy to Render
 

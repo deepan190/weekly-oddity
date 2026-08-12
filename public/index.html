@@ -18,14 +18,15 @@
         </div>
         <div class="welcome-card">
           <p class="eyebrow">A tiny puzzle. A surprise reward.</p>
-          <h1 id="welcome-title">Can your eyes<br><em>beat the grid?</em></h1>
-          <p class="intro">One lowercase “o” is hiding among 9,999 symbols. You get three precise clicks to find it.</p>
+          <h1 id="welcome-title">Can your brain<br><em>beat the challenge?</em></h1>
+          <p id="challenge-intro" class="intro">A fresh challenge is waiting.</p>
 
           <div id="identity-panel" class="identity-panel" hidden>
             <p class="identity-title">Save your streak and build your challenger profile.</p>
             <div id="google-button"></div>
             <p id="auth-status" class="auth-status" role="status"></p>
-            <div id="guest-divider" class="guest-divider"><span>or continue as a guest</span></div>
+            <div id="guest-divider" class="guest-divider"><span>or</span></div>
+            <button id="guest-button" class="guest-button" type="button">Continue as a guest <span aria-hidden="true">&#8594;</span></button>
           </div>
 
           <form id="name-form" class="name-form">
@@ -60,7 +61,6 @@
 
         <footer class="site-footer">
           <span>A new brain itch every Friday.</span>
-          <a href="/admin.html">Admin reports</a>
         </footer>
         <div class="decor decor-one">ø</div>
         <div class="decor decor-two">0</div>
@@ -71,7 +71,7 @@
           <div>
             <div class="brand">THE WEEKLY ODDITY</div>
             <p class="eyebrow">Look closely. Click carefully.</p>
-            <h1 id="puzzle-title">Odd One Out <span>— Puzzle 1</span></h1>
+            <h1 id="puzzle-title">Weekly <span>Challenge</span></h1>
           </div>
           <div class="puzzle-actions">
             <button class="share-button share-trigger" type="button">Invite a rival <span aria-hidden="true">&#8599;</span></button>
@@ -85,7 +85,7 @@
 
         <div class="instruction-strip">
           <span>YOUR MISSION</span>
-          Find the one exact lowercase <strong>o</strong> hidden in the 100 × 100 grid.
+          <span id="challenge-instructions">Solve this week&apos;s challenge.</span>
         </div>
 
         <div id="board-shell" class="board-shell" aria-busy="false">
@@ -93,6 +93,19 @@
           <div class="coordinate side">100<br>·<br>·<br>·<br>001</div>
           <div id="grid" class="grid" role="grid" aria-label="100 by 100 symbol puzzle"></div>
         </div>
+
+        <section id="phrase-shell" class="phrase-shell" hidden>
+          <p class="eyebrow">Visual clue</p>
+          <div id="visual-clue" class="visual-clue"></div>
+          <form id="phrase-form" class="phrase-form">
+            <label for="phrase-answer">What phrase does it represent?</label>
+            <div class="input-row">
+              <input id="phrase-answer" name="answer" type="text" maxlength="200" autocomplete="off" placeholder="Type your answer" required>
+              <button type="submit">Submit answer <span aria-hidden="true">&#8594;</span></button>
+            </div>
+            <p id="phrase-error" class="form-error" role="alert"></p>
+          </form>
+        </section>
 
         <p class="grid-hint">Every click counts. Your timer started when this grid appeared.</p>
       </section>
@@ -107,7 +120,7 @@
           <div class="confetti-mark" aria-hidden="true">✦</div>
           <p class="eyebrow">Sharp eyes!</p>
           <h2 id="result-title">Congratulations,<br><span id="winner-name"></span>!</h2>
-          <p>You found the odd one in <strong id="winning-time"></strong>.</p>
+          <p>You solved the challenge in <strong id="winning-time"></strong>.</p>
           <p class="detail-prompt">Leave your details so we can contact you if you’re this Friday’s winner.</p>
           <form id="winner-form">
             <label for="email">Email address</label>

@@ -13,13 +13,15 @@ services:
       - key: GOOGLE_CLIENT_ID
         sync: false
       - key: REQUIRE_GOOGLE_AUTH
-        value: "true"
+        value: "false"
       - key: ADMIN_KEY
         sync: false
       - key: WINNERS_FILE
         value: /var/data/winners.csv
       - key: METRICS_FILE
         value: /var/data/metrics.ndjson
+      - key: CHALLENGES_FILE
+        value: /var/data/challenges.json
     disk:
       name: weekly-oddity-data
       mountPath: /var/data

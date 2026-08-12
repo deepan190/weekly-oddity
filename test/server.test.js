@@ -9,6 +9,7 @@ const path = require('node:path');
 const testDir = fs.mkdtempSync(path.join(os.tmpdir(), 'odd-one-out-'));
 process.env.WINNERS_FILE = path.join(testDir, 'winners.csv');
 process.env.METRICS_FILE = path.join(testDir, 'metrics.ndjson');
+process.env.CHALLENGES_FILE = path.join(testDir, 'challenges.json');
 process.env.ADMIN_KEY = 'test-admin-secret';
 
 const { createServer, WINNERS_FILE } = require('../server');
@@ -54,7 +55,7 @@ test('serves challenge-hub configuration without exposing admin configuration', 
   const data = await response.json();
   assert.equal(data.googleClientId, null);
   assert.equal(data.requireGoogleAuth, false);
-  assert.equal(data.content.currentChallenge, 'Odd One Out — Puzzle 1');
+  assert.equal(data.platform.liveChallenge.title, 'Odd One Out — Puzzle 1');
   assert.equal(Object.hasOwn(data, 'adminKey'), false);
 });
 
@@ -91,8 +92,64 @@ test('records a verified winner in the requested CSV columns', async () => {
   assert.equal(saved.status, 201);
 
   const csv = fs.readFileSync(WINNERS_FILE, 'utf8');
-  assert.match(csv, /^user name,email,phonenumber,time taken\n/);
-  assert.match(csv, /"Ada Winner","ada@example.com","'\+91 98765 43210","[\d.]+ seconds"/);
+  assert.match(csv, /^challenge,user name,email,phonenumber,time taken\n/);
+  assert.match(csv, /"Odd One Out — Puzzle 1","Ada Winner","ada@example.com","'\+91 98765 43210","[\d.]+ seconds"/);
+});
+
+test('admin can create, schedule, and run a visual phrase challenge', async () => {
+  const created = await post('/api/admin/challenges', {
+    adminKey: 'test-admin-secret',
+    challenge: {
+      title: 'Rebus Round',
+      type: 'visual-phrase',
+      status: 'draft',
+      description: 'Decode the clue.',
+      instructions: 'Type the hidden phrase.',
+      attempts: 2,
+      visualClue: 'HEAD\nHEELS',
+      answer: 'head over heels',
+      publicHint: 'Love is in the layout.'
+    }
+  });
+  assert.equal(created.status, 200);
+  const challengeId = created.body.challenge.id;
+
+  const upcoming = await post('/api/admin/challenges', {
+    adminKey: 'test-admin-secret',
+    challenge: {
+      title: 'Logic Ladder', type: 'symbol-grid', status: 'draft', description: 'Climb carefully.',
+      instructions: 'Find the target.', attempts: 3, targetSymbol: 'x', publicHint: 'Every rung matters.'
+    }
+  });
+  const upcomingId = upcoming.body.challenge.id;
+
+  const selected = await post('/api/admin/selection', {
+    adminKey: 'test-admin-secret',
+    liveChallengeId: challengeId,
+    nextChallengeId: upcomingId
+  });
+  assert.equal(selected.status, 200);
+
+  const winner = await post('/api/admin/winners', {
+    adminKey: 'test-admin-secret', challengeId: 'odd-one-out-1',
+    winner: { name: 'First Champion', result: '4.200 sec' }
+  });
+  assert.equal(winner.status, 200);
+
+  const publicState = await fetch(origin + '/api/bootstrap').then((response) => response.json());
+  assert.equal(publicState.platform.previousChallenge.winners[0].name, 'First Champion');
+  assert.equal(publicState.platform.nextChallenge.title, 'Logic Ladder');
+  assert.equal(publicState.platform.nextChallenge.hint, 'Every rung matters.');
+
+  const session = await post('/api/sessions', { name: 'Rebus Tester' });
+  assert.equal(session.body.challenge.type, 'visual-phrase');
+  assert.equal(Object.hasOwn(session.body.challenge, 'answer'), false);
+  assert.equal(session.body.board, null);
+
+  const wrong = await post('/api/guess', { sessionId: session.body.sessionId, answer: 'wrong' });
+  assert.equal(wrong.body.remainingAttempts, 1);
+  const correct = await post('/api/guess', { sessionId: session.body.sessionId, answer: 'Head, over heels!' });
+  assert.equal(correct.body.correct, true);
 });
 
 test('records anonymous metrics and protects the admin report', async () => {

@@ -10,8 +10,8 @@
     <main class="admin-shell">
       <a class="back-link" href="/">&#8592; Back to challenge</a>
       <p class="eyebrow">Private dashboard</p>
-      <h1>Challenge reports</h1>
-      <p class="admin-intro">Anonymous product analytics only. Google profile details and winner contact information are not included here.</p>
+      <h1>Challenge control room</h1>
+      <p class="admin-intro">Create challenges, schedule what goes live, publish winners and hints, and inspect anonymous product analytics.</p>
 
       <form id="admin-form" class="admin-login">
         <label for="admin-key">Admin key</label>
@@ -22,7 +22,60 @@
         <p id="admin-error" class="form-error" role="alert"></p>
       </form>
 
-      <section id="report" hidden>
+      <section id="admin-app" hidden>
+        <article class="admin-manager">
+          <div class="report-heading">
+            <div>
+              <p class="eyebrow">Weekly programming</p>
+              <h2>What is live?</h2>
+            </div>
+          </div>
+          <form id="selection-form" class="admin-grid-form">
+            <label>Live challenge<select id="live-challenge" name="liveChallengeId" required></select></label>
+            <label>Next challenge<select id="next-challenge" name="nextChallengeId"><option value="">Not selected</option></select></label>
+            <button type="submit">Publish schedule</button>
+            <p id="selection-status" class="form-error" role="status"></p>
+          </form>
+        </article>
+
+        <article class="admin-manager">
+          <div class="report-heading">
+            <div>
+              <p class="eyebrow">Challenge library</p>
+              <h2>Create and edit</h2>
+            </div>
+            <button id="new-challenge" type="button">+ New challenge</button>
+          </div>
+          <label class="full-label">Edit existing challenge<select id="challenge-picker"></select></label>
+          <form id="challenge-form" class="admin-grid-form">
+            <input name="id" type="hidden">
+            <label>Challenge title<input name="title" maxlength="120" required></label>
+            <label>Challenge type<select name="type"><option value="symbol-grid">Find a symbol</option><option value="visual-phrase">Solve a visual phrase</option></select></label>
+            <label>Status<select name="status"><option value="draft">Draft</option><option value="scheduled">Scheduled</option><option value="live" disabled>Live (controlled above)</option><option value="archived">Archived</option></select></label>
+            <label>Attempts<input name="attempts" type="number" min="1" max="10" value="3" required></label>
+            <label class="span-two">Short description<textarea name="description" maxlength="500" required></textarea></label>
+            <label class="span-two">Player instructions<textarea name="instructions" maxlength="500" required></textarea></label>
+            <label id="symbol-field">Target symbol<input name="targetSymbol" maxlength="1" value="o"></label>
+            <label id="visual-field" class="span-two" hidden>Visual clue text or HTTPS image URL<textarea name="visualClue" maxlength="2000" placeholder="Example: EYE + DEER, or https://example.com/clue.png"></textarea></label>
+            <label id="answer-field" hidden>Correct phrase<input name="answer" maxlength="200"></label>
+            <label class="span-two">Homepage teaser message<textarea name="publicHint" maxlength="500" placeholder="Write the custom message shown beneath this challenge in the Next Drop panel."></textarea></label>
+            <button type="submit">Save challenge</button>
+            <p id="challenge-status" class="form-error" role="status"></p>
+          </form>
+        </article>
+
+        <article class="admin-manager">
+          <div class="report-heading"><div><p class="eyebrow">Hall of fame</p><h2>Publish winners</h2></div></div>
+          <form id="winner-admin-form" class="admin-grid-form">
+            <label>Challenge<select id="winner-challenge" name="challengeId" required></select></label>
+            <label>Winner name<input name="name" maxlength="80" required></label>
+            <label>Result or caption<input name="result" maxlength="80" placeholder="8.421 sec"></label>
+            <button type="submit">Add winner</button>
+          </form>
+          <div id="admin-winner-list" class="admin-winner-list"></div>
+        </article>
+
+        <div id="report">
         <div id="metric-cards" class="metric-cards"></div>
         <article class="report-panel">
           <div class="report-heading">
@@ -39,6 +92,7 @@
             </table>
           </div>
         </article>
+        </div>
       </section>
     </main>
     <script src="/admin.js" defer></script>
