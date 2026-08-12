@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Challenge Reports</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body class="admin-page">
+    <main class="admin-shell">
+      <a class="back-link" href="/">&#8592; Back to challenge</a>
+      <p class="eyebrow">Private dashboard</p>
+      <h1>Challenge reports</h1>
+      <p class="admin-intro">Anonymous product analytics only. Google profile details and winner contact information are not included here.</p>
+
+      <form id="admin-form" class="admin-login">
+        <label for="admin-key">Admin key</label>
+        <div class="input-row">
+          <input id="admin-key" name="adminKey" type="password" autocomplete="current-password" placeholder="Enter ADMIN_KEY" required>
+          <button type="submit">Load report</button>
+        </div>
+        <p id="admin-error" class="form-error" role="alert"></p>
+      </form>
+
+      <section id="report" hidden>
+        <div id="metric-cards" class="metric-cards"></div>
+        <article class="report-panel">
+          <div class="report-heading">
+            <div>
+              <p class="eyebrow">Last 30 active days</p>
+              <h2>Daily activity</h2>
+            </div>
+            <span id="generated-at"></span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Date</th><th>Visits</th><th>Starts</th><th>Wins</th><th>Shares</th></tr></thead>
+              <tbody id="daily-rows"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+    </main>
+    <script src="/admin.js" defer></script>
+  </body>
+</html>

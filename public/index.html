@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Find the odd one out in a sea of symbols. You have three chances.">
+    <title>Odd One Out — Puzzle 1</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <div class="noise" aria-hidden="true"></div>
+
+    <main>
+      <section id="welcome-view" class="welcome-view view is-active" aria-labelledby="welcome-title">
+        <div class="topbar">
+          <div class="brand">THE WEEKLY ODDITY</div>
+          <button class="share-button share-trigger" type="button" aria-label="Share this week's challenge">Share challenge <span aria-hidden="true">&#8599;</span></button>
+        </div>
+        <div class="welcome-card">
+          <p class="eyebrow">A tiny puzzle. A surprise reward.</p>
+          <h1 id="welcome-title">Can your eyes<br><em>beat the grid?</em></h1>
+          <p class="intro">One lowercase “o” is hiding among 9,999 symbols. You get three precise clicks to find it.</p>
+
+          <div id="identity-panel" class="identity-panel" hidden>
+            <p class="identity-title">Save your streak and build your challenger profile.</p>
+            <div id="google-button"></div>
+            <p id="auth-status" class="auth-status" role="status"></p>
+            <div id="guest-divider" class="guest-divider"><span>or continue as a guest</span></div>
+          </div>
+
+          <form id="name-form" class="name-form">
+            <label for="name">First, what should we call you?</label>
+            <div class="input-row">
+              <input id="name" name="name" type="text" maxlength="80" autocomplete="name" placeholder="Enter your name" required>
+              <button type="submit">Enter puzzle <span aria-hidden="true">→</span></button>
+            </div>
+            <p id="name-error" class="form-error" role="alert"></p>
+          </form>
+
+          <div class="weekly-note">
+            <span class="dot"></span>
+            Winners announced every Friday
+          </div>
+        </div>
+
+        <section class="hub-panels" aria-label="Weekly challenge updates">
+          <article class="hub-panel winners-panel">
+            <p class="panel-number">01 / HALL OF FAME</p>
+            <h2>Last week&apos;s sharpest minds</h2>
+            <p id="previous-challenge" class="challenge-label"></p>
+            <div id="previous-winners" class="winner-list"></div>
+          </article>
+          <article class="hub-panel next-panel">
+            <p class="panel-number">02 / NEXT DROP</p>
+            <h2 id="next-title">Coming next week</h2>
+            <p id="next-hint" class="next-hint"></p>
+            <div class="classified-stamp">CLASSIFIED-ish</div>
+          </article>
+        </section>
+
+        <footer class="site-footer">
+          <span>A new brain itch every Friday.</span>
+          <a href="/admin.html">Admin reports</a>
+        </footer>
+        <div class="decor decor-one">ø</div>
+        <div class="decor decor-two">0</div>
+      </section>
+
+      <section id="puzzle-view" class="puzzle-view view" aria-labelledby="puzzle-title">
+        <header class="puzzle-header">
+          <div>
+            <div class="brand">THE WEEKLY ODDITY</div>
+            <p class="eyebrow">Look closely. Click carefully.</p>
+            <h1 id="puzzle-title">Odd One Out <span>— Puzzle 1</span></h1>
+          </div>
+          <div class="puzzle-actions">
+            <button class="share-button share-trigger" type="button">Invite a rival <span aria-hidden="true">&#8599;</span></button>
+            <div class="attempt-card" aria-live="polite">
+              <span>Clicks left</span>
+              <strong id="attempt-count">3</strong>
+              <div id="attempt-dots" class="attempt-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+            </div>
+          </div>
+        </header>
+
+        <div class="instruction-strip">
+          <span>YOUR MISSION</span>
+          Find the one exact lowercase <strong>o</strong> hidden in the 100 × 100 grid.
+        </div>
+
+        <div id="board-shell" class="board-shell" aria-busy="false">
+          <div class="coordinate top">001 ····················································· 100</div>
+          <div class="coordinate side">100<br>·<br>·<br>·<br>001</div>
+          <div id="grid" class="grid" role="grid" aria-label="100 by 100 symbol puzzle"></div>
+        </div>
+
+        <p class="grid-hint">Every click counts. Your timer started when this grid appeared.</p>
+      </section>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <div id="result-modal" class="modal" hidden>
+      <div class="modal-backdrop"></div>
+      <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="result-title">
+        <div id="win-result">
+          <div class="confetti-mark" aria-hidden="true">✦</div>
+          <p class="eyebrow">Sharp eyes!</p>
+          <h2 id="result-title">Congratulations,<br><span id="winner-name"></span>!</h2>
+          <p>You found the odd one in <strong id="winning-time"></strong>.</p>
+          <p class="detail-prompt">Leave your details so we can contact you if you’re this Friday’s winner.</p>
+          <form id="winner-form">
+            <label for="email">Email address</label>
+            <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+            <label for="phone">Phone number</label>
+            <input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="+91 98765 43210" required>
+            <p id="winner-error" class="form-error" role="alert"></p>
+            <button type="submit">Submit my entry <span aria-hidden="true">→</span></button>
+          </form>
+        </div>
+
+        <div id="saved-result" class="saved-result" hidden>
+          <div class="confetti-mark" aria-hidden="true">✓</div>
+          <p class="eyebrow">Entry received</p>
+          <h2>You’re in the running.</h2>
+          <p>We’ll announce the winner this Friday. Keep an eye on your inbox and phone.</p>
+        </div>
+
+        <div id="lost-result" class="lost-result" hidden>
+          <div class="lost-mark" aria-hidden="true">×</div>
+          <p class="eyebrow">Three clicks used</p>
+          <h2>So close.</h2>
+          <p>Sorry, try the next puzzle next week for another chance to win.</p>
+          <strong>Better luck next time.</strong>
+        </div>
+      </section>
+    </div>
+
+    <script src="/app.js" defer></script>
+  </body>
+</html>

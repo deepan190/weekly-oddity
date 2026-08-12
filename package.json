@@ -1,0 +1,17 @@
+{
+  "name": "odd-one-out-puzzle",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A weekly odd-one-out competition with server-verified attempts.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "google-auth-library": "^10.9.1"
+  }
+}

@@ -1,0 +1,5 @@
+node_modules/
+data/winners.csv
+data/metrics.ndjson
+.env
+npm-debug.log*

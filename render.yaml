@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: weekly-oddity
+    runtime: node
+    region: singapore
+    plan: starter
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 20.16.0
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: REQUIRE_GOOGLE_AUTH
+        value: "true"
+      - key: ADMIN_KEY
+        sync: false
+      - key: WINNERS_FILE
+        value: /var/data/winners.csv
+      - key: METRICS_FILE
+        value: /var/data/metrics.ndjson
+    disk:
+      name: weekly-oddity-data
+      mountPath: /var/data
+      sizeGB: 1
